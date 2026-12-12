@@ -12,3 +12,8 @@ zig-out/
 # OS
 .DS_Store
 Thumbs.db
+
+# Assets
+logs/
+current.log
+previous.log

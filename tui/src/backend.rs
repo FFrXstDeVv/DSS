@@ -1,3 +1,4 @@
+
 use std::process::Command;
 
 pub struct Evaluation {
@@ -22,17 +23,18 @@ pub fn evaluate(expression: &str) -> Result<Evaluation, String> {
             )
         })?;
 
-    // zig currently writes std.debug.print output to stderr
-    let text = if output.stderr.is_empty() {
-        String::from_utf8_lossy(&output.stdout)
-    } else {
-        String::from_utf8_lossy(&output.stderr)
-    };
+    // DSS Core sends user-facing output to stderr via std.debug.print.
+    let text = String::from_utf8_lossy(&output.stderr);
 
     let status = text
         .lines()
         .find_map(|line| line.strip_prefix("STATUS: "))
-        .ok_or_else(|| format!("Invalid response from DSS Core: {text}"))?
+        .ok_or_else(|| {
+            format!(
+                "DSS Core returned an invalid response (exit code: {:?})",
+                output.status.code()
+            )
+        })?
         .to_string();
 
     let result = text
